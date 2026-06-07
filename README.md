@@ -36,6 +36,38 @@ docker-compose up --build
 
 The application will be accessible at `http://localhost:5001`.
 
+## 💻 Local Setup (Without Docker)
+
+If you prefer to run the application directly on your host machine:
+
+### 1. Database Setup
+Create a MySQL database and import the schema:
+```bash
+mysql -u root -p -e "CREATE DATABASE online_judge;"
+mysql -u root -p online_judge < schema.sql
+```
+
+### 2. Compile the Judge Engine
+The platform requires the C++ judge engine to be compiled on your machine:
+```bash
+cd judge_engine
+make
+cd ..
+```
+
+### 3. Install Dependencies & Run
+Set up a Python virtual environment, install the dependencies, and start the Flask server:
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+
+# Start the application
+python3 app.py
+```
+
+The application will be accessible at `http://localhost:5001`.
+
 ## 🛠️ Tech Stack
 - **Backend**: Python, Flask
 - **Database**: MySQL
