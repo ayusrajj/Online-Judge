@@ -33,6 +33,15 @@
 ### Company Wise Preparation
 ![Company Wise](static/screenshots/company_wise.png)
 
+### Company Specific Problems
+![Company Detail](static/screenshots/company_detail.png)
+
+### 1v1 Battle Arena
+![Battle Arena](static/screenshots/battle.png)
+
+### User Profile & Analytics
+![User Profile](static/screenshots/profile.png)
+
 ---
 
 ## 🚀 Quick Start (Docker)
