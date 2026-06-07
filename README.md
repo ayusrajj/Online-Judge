@@ -18,8 +18,17 @@
 
 ## 📸 Screenshots
 
+### Dashboard
+![Dashboard](static/screenshots/home.png)
+
+### Problems Library
+![Problems](static/screenshots/problems.png)
+
 ### The Playground Compiler
 ![Playground](static/screenshots/playground.png)
+
+### DSA Patterns
+![DSA Patterns](static/screenshots/dsa_patterns.png)
 
 ### Company Wise Preparation
 ![Company Wise](static/screenshots/company_wise.png)
