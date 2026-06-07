@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Submission #{{ sub.sub_id }}{% endblock %}
+{% block content %}
+<div class="flex-between" style="margin-bottom: 2rem;">
+    <div>
+        <h1>Submission <span class="text-muted">#{{ sub.sub_id }}</span></h1>
+        <p class="text-muted">Details and code for this attempt.</p>
+    </div>
+</div>
+
+<div class="grid-2" style="margin-bottom: 2rem;">
+    <div class="glass-card">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div>
+                <p class="text-muted" style="font-size: 0.8rem; text-transform: uppercase;">Problem</p>
+                <a href="{{ url_for('problem_detail', pid=sub.problem_id) }}" style="font-weight: 600;">{{ sub.problem_title }}</a>
+            </div>
+            <div>
+                <p class="text-muted" style="font-size: 0.8rem; text-transform: uppercase;">Verdict</p>
+                {% if sub.verdict == 'AC' %}<span class="badge badge-easy">AC</span>
+                {% elif sub.verdict in ['WA', 'TLE', 'MLE', 'RE'] %}<span class="badge badge-hard">{{ sub.verdict }}</span>
+                {% else %}<span class="badge badge-medium">{{ sub.verdict }}</span>{% endif %}
+            </div>
+            <div>
+                <p class="text-muted" style="font-size: 0.8rem; text-transform: uppercase;">Language</p>
+                <span class="badge" style="background: rgba(255,255,255,0.1);">{{ sub.language }}</span>
+            </div>
+            <div>
+                <p class="text-muted" style="font-size: 0.8rem; text-transform: uppercase;">Runtime</p>
+                <span style="font-weight: 500;">{{ sub.runtime_ms or 'N/A' }} ms</span>
+            </div>
+            <div>
+                <p class="text-muted" style="font-size: 0.8rem; text-transform: uppercase;">Memory</p>
+                <span style="font-weight: 500;">{{ sub.memory_kb or 'N/A' }} KB</span>
+            </div>
+            <div>
+                <p class="text-muted" style="font-size: 0.8rem; text-transform: uppercase;">Submitted</p>
+                <span class="text-muted">{{ sub.submitted_at.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+            </div>
+        </div>
+    </div>
+    
+    {% if sub.compile_error %}
+    <div class="glass-card" style="border-color: rgba(239, 68, 68, 0.3);">
+        <h3 style="color: #f87171;">Compilation Error</h3>
+        <pre style="background: rgba(239, 68, 68, 0.1); color: #fca5a5; padding: 1rem; border-radius: 8px; overflow-x: auto; margin: 0;">{{ sub.compile_error }}</pre>
+    </div>
+    {% endif %}
+</div>
+
+<div class="glass-card">
+    <h3 style="margin-top: 0;">Submitted Code</h3>
+    <pre style="background: rgba(0,0,0,0.5); color: #e5e7eb; padding: 1.5rem; border-radius: 8px; overflow-x: auto; font-family: monospace; border: 1px solid var(--border-color); margin: 0;"><code>{{ sub.code }}</code></pre>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}User Profile{% endblock %}
+{% block content %}
+<div class="flex-between" style="margin-bottom: 2rem;">
+    <h1>User <span class="text-gradient">Profile</span></h1>
+</div>
+
+<div class="grid-3" style="margin-bottom: 3rem;">
+    <div class="glass-card flex-center" style="flex-direction: column;">
+        <h3 class="text-gradient" style="font-size: 2.5rem; margin-bottom: 0;">{{ stats.problems_solved }}</h3>
+        <p class="text-muted" style="font-weight: 600; text-transform: uppercase; font-size: 0.8rem;">Solved</p>
+    </div>
+    <div class="glass-card flex-center" style="flex-direction: column;">
+        <h3 class="text-gradient" style="font-size: 2.5rem; margin-bottom: 0; color: #fbbf24;">{{ stats.coins }}</h3>
+        <p class="text-muted" style="font-weight: 600; text-transform: uppercase; font-size: 0.8rem;">Coins</p>
+    </div>
+    <div class="glass-card flex-center" style="flex-direction: column;">
+        <h3 class="text-gradient" style="font-size: 2.5rem; margin-bottom: 0; color: #34d399;">
+            {% if stats.total_submissions > 0 %}
+                {{ ((stats.problems_solved / stats.total_submissions) * 100) | round(1) }}%
+            {% else %}
+                0%
+            {% endif %}
+        </h3>
+        <p class="text-muted" style="font-weight: 600; text-transform: uppercase; font-size: 0.8rem;">Accuracy</p>
+    </div>
+</div>
+
+<h2>Recent <span class="text-gradient">Activity</span></h2>
+<div class="glass-card table-container">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Time</th>
+                <th>Problem</th>
+                <th>Verdict</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sub in recent_subs %}
+            <tr>
+                <td class="text-muted">{{ sub.submitted_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td><a href="{{ url_for('problem_detail', pid=sub.problem_id) }}">{{ sub.problem_title }}</a></td>
+                <td>
+                    {% if sub.verdict == 'AC' %}<span class="badge badge-easy">AC</span>
+                    {% elif sub.verdict in ['WA', 'TLE', 'MLE', 'RE'] %}<span class="badge badge-hard">{{ sub.verdict }}</span>
+                    {% else %}<span class="badge badge-medium">{{ sub.verdict }}</span>{% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" class="text-center text-muted">No recent activity.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

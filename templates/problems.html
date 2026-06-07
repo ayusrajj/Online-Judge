@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Problems{% endblock %}
+{% block content %}
+<div class="flex-between" style="margin-bottom: 2rem;">
+    <div>
+        <h1><span class="text-gradient">Problems</span> Library</h1>
+        <p class="text-muted">Browse, filter, and solve coding challenges.</p>
+    </div>
+</div>
+
+<div class="glass-card" style="margin-bottom: 2rem; padding: 1rem 1.5rem; display: flex; gap: 1rem; align-items: center;">
+    <form method="GET" style="display: flex; gap: 1rem; width: 100%; align-items: center;">
+        <select name="difficulty" class="form-control" style="max-width: 200px;">
+            <option value="">All Difficulties</option>
+            <option value="easy" {% if filter_difficulty == 'easy' %}selected{% endif %}>Easy</option>
+            <option value="medium" {% if filter_difficulty == 'medium' %}selected{% endif %}>Medium</option>
+            <option value="hard" {% if filter_difficulty == 'hard' %}selected{% endif %}>Hard</option>
+        </select>
+        <select name="tag" class="form-control" style="max-width: 200px;">
+            <option value="">All Tags</option>
+            {% for t in tags %}
+                <option value="{{ t.name }}" {% if filter_tag == t.name %}selected{% endif %}>{{ t.name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-outline" style="padding: 0.75rem 1.5rem;">Filter</button>
+        <a href="{{ url_for('problems') }}" class="btn btn-outline" style="border: none; color: var(--text-muted);">Reset</a>
+    </form>
+</div>
+
+<div class="glass-card table-container">
+    <table class="table">
+        <thead>
+            <tr>
+                <th style="width: 50px;">Status</th>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Acceptance</th>
+                <th>Difficulty</th>
+                <th style="text-align: right;">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in problems %}
+            <tr>
+                <td>
+                    {% if p.problem_id in solved_set %}
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    {% elif p.problem_id in attempted_set %}
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    {% else %}
+                        <span style="color: var(--text-muted);">-</span>
+                    {% endif %}
+                </td>
+                <td class="text-muted">#{{ p.problem_id }}</td>
+                <td><a href="{{ url_for('problem_detail', pid=p.problem_id) }}" style="font-weight: 600;">{{ p.title }}</a></td>
+                <td class="text-muted">{{ p.acceptance }}%</td>
+                <td>
+                    <span class="badge badge-{{ p.difficulty }}">{{ p.difficulty | capitalize }}</span>
+                </td>
+                <td style="text-align: right;">
+                    <a href="{{ url_for('problem_detail', pid=p.problem_id) }}" class="btn btn-outline" style="padding: 0.3rem 0.8rem; font-size: 0.8rem;">Solve</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="text-center text-muted">No problems found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

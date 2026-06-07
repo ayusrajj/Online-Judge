@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}My Submissions{% endblock %}
+{% block content %}
+<div class="flex-between" style="margin-bottom: 2rem;">
+    <div>
+        <h1>My <span class="text-gradient">Submissions</span></h1>
+        <p class="text-muted">History of all your problem attempts.</p>
+    </div>
+</div>
+
+{% if submissions %}
+<div class="glass-card table-container">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Problem</th>
+                <th>Lang</th>
+                <th>Verdict</th>
+                <th>Runtime</th>
+                <th>Memory</th>
+                <th>Time</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in submissions %}
+            <tr>
+                <td><a href="{{ url_for('submission_detail', sid=s.sub_id) }}" style="font-weight: bold;">#{{ s.sub_id }}</a></td>
+                <td><a href="{{ url_for('problem_detail', pid=s.problem_id) }}" style="font-weight: 600;">{{ s.problem_title }}</a></td>
+                <td><span class="badge" style="background: rgba(255,255,255,0.1); border: 1px solid var(--border-color);">{{ s.language }}</span></td>
+                <td>
+                    {% if s.verdict == 'AC' %}<span class="badge badge-easy">AC</span>
+                    {% elif s.verdict in ['WA', 'TLE', 'MLE', 'RE'] %}<span class="badge badge-hard">{{ s.verdict }}</span>
+                    {% else %}<span class="badge badge-medium">{{ s.verdict }}</span>{% endif %}
+                </td>
+                <td class="text-muted">{{ s.runtime_ms or '-' }} ms</td>
+                <td class="text-muted">{{ s.memory_kb or '-' }} KB</td>
+                <td class="text-muted">{{ s.submitted_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="glass-card flex-center" style="min-height: 200px; flex-direction: column; gap: 1rem;">
+    <p class="text-muted">No submissions yet.</p>
+    <a href="{{ url_for('problems') }}" class="btn btn-primary">Start Solving</a>
+</div>
+{% endif %}
+{% endblock %}

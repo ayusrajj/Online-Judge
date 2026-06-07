@@ -1,0 +1,7 @@
+venv
+__pycache__
+*.pyc
+.env
+oj_judge
+judge_engine/*.o
+node_modules

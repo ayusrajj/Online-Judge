@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel{% endblock %}
+{% block content %}
+<div class="flex-between" style="margin-bottom: 2rem;">
+    <div>
+        <h1><span class="text-gradient">Admin</span> Panel</h1>
+        <p class="text-muted">Manage problems, users, and submissions.</p>
+    </div>
+    <a href="{{ url_for('admin_add_problem') }}" class="btn btn-primary">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 0.5rem;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Problem
+    </a>
+</div>
+
+<div class="glass-card" style="margin-bottom: 2rem;">
+    <div class="flex-between" style="margin-bottom: 1rem;">
+        <h2 style="margin: 0;">Problems ({{ problems|length }})</h2>
+    </div>
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Difficulty</th>
+                    <th>Public</th>
+                    <th style="text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in problems %}
+                <tr>
+                    <td class="text-muted">#{{ p.problem_id }}</td>
+                    <td style="font-weight: 600;">{{ p.title }}</td>
+                    <td><span class="badge badge-{{ p.difficulty }}">{{ p.difficulty | capitalize }}</span></td>
+                    <td>
+                        {% if p.is_public %}
+                            <span class="badge badge-easy">Yes</span>
+                        {% else %}
+                            <span class="badge badge-hard">No</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: right;">
+                        <form method="POST" action="{{ url_for('admin_delete_problem',pid=p.problem_id) }}" style="display:inline" onsubmit="return confirm('Delete this problem?')">
+                            <button class="btn btn-outline" style="border-color: rgba(239, 68, 68, 0.5); color: #f87171; padding: 0.3rem 0.8rem; font-size: 0.8rem;">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center text-muted">No problems found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="grid-2" style="align-items: start;">
+    <div class="glass-card">
+        <h2 style="margin-top: 0; margin-bottom: 1rem;">Users ({{ users|length }})</h2>
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Role</th>
+                        <th>Joined</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td style="font-weight: 600;">{{ u.username }}</td>
+                        <td><span class="badge badge-{{ 'hard' if u.role=='admin' else 'easy' }}">{{ u.role }}</span></td>
+                        <td class="text-muted">{{ u.created_at.strftime('%Y-%m-%d') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div class="glass-card">
+        <h2 style="margin-top: 0; margin-bottom: 1rem;">Recent Submissions</h2>
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Verdict</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in submissions[:10] %}
+                    <tr>
+                        <td style="font-weight: 600;">{{ s.username }}</td>
+                        <td>
+                            {% if s.verdict == 'AC' %}<span class="badge badge-easy">AC</span>
+                            {% elif s.verdict in ['WA', 'TLE', 'MLE', 'RE'] %}<span class="badge badge-hard">{{ s.verdict }}</span>
+                            {% else %}<span class="badge badge-medium">{{ s.verdict }}</span>{% endif %}
+                        </td>
+                        <td class="text-muted">{{ s.submitted_at.strftime('%m-%d %H:%M') }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3" class="text-center text-muted">No recent submissions.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

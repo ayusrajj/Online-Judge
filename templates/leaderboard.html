@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Leaderboard{% endblock %}
+{% block content %}
+<div class="flex-between" style="margin-bottom: 2rem;">
+    <div>
+        <h1><span class="text-gradient" style="background: linear-gradient(to right, #fbbf24, #f59e0b); -webkit-background-clip: text; background-clip: text; color: transparent;">Global</span> Leaderboard</h1>
+        <p class="text-muted">Top coders ranked by problems solved.</p>
+    </div>
+</div>
+
+<div class="glass-card table-container">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Rank</th>
+                <th>Username</th>
+                <th>Solved</th>
+                <th>Coins</th>
+                <th>Accuracy</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr {% if current_user and current_user.user_id == u.user_id %}style="background: rgba(99,102,241,0.1);"{% endif %}>
+                <td style="font-weight: 800; color: {% if u.rank == 1 %}#fbbf24{% elif u.rank == 2 %}#9ca3af{% elif u.rank == 3 %}#b45309{% else %}var(--text-muted){% endif %};">
+                    #{{ u.rank }}
+                </td>
+                <td style="font-weight: 600;">
+                    {% if current_user and current_user.user_id == u.user_id %}{{ u.username }} (You){% else %}{{ u.username }}{% endif %}
+                </td>
+                <td style="color: #34d399; font-weight: 700;">{{ u.problems_solved }}</td>
+                <td style="color: #fbbf24; font-weight: 700;">
+                    <span class="coin-badge">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>
+                        {{ u.coins }}
+                    </span>
+                </td>
+                <td class="text-muted">{{ u.accuracy }}%</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

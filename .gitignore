@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+env/
+.env
+
+# MacOS
+.DS_Store
+
+# IDEs
+.idea/
+.vscode/
+
+# Project Specific
+judge_engine/*.o
+solution_bin
+solution.cpp
+solution.py
+solution.java
+tc_*_out.txt
+tc_*_err.txt
+run_py.sh
+
+# Database
+*.db
+*.sqlite3

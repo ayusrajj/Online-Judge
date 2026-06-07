@@ -1,0 +1,382 @@
+{% extends "base.html" %}
+{% block title %}{{ company.name }} Problems{% endblock %}
+{% block head %}
+<style>
+    .back-link {
+        color: #94a3b8;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+        margin-bottom: 2rem;
+        transition: color 0.2s;
+    }
+    .back-link:hover { color: #fff; }
+    
+    .header-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 2rem;
+    }
+    .company-info {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+    .company-logo {
+        width: 64px;
+        height: 64px;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #8b5cf6;
+    }
+    .company-title h1 {
+        margin: 0;
+        font-size: 2rem;
+        font-weight: 800;
+    }
+    .company-title p {
+        margin: 0.2rem 0 0;
+        color: #94a3b8;
+        font-size: 0.95rem;
+    }
+    
+    .stats-badges {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 2rem;
+    }
+    .stat-badge {
+        padding: 0.4rem 1rem;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        border: 1px solid;
+    }
+    .stat-total { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.1); color: #fff; }
+    .stat-easy { background: rgba(34,197,94,0.1); border-color: rgba(34,197,94,0.2); color: #4ade80; }
+    .stat-medium { background: rgba(234,179,8,0.1); border-color: rgba(234,179,8,0.2); color: #facc15; }
+    .stat-hard { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.2); color: #f87171; }
+    
+    .premium-box {
+        background: rgba(0,0,0,0.3);
+        border: 1px solid rgba(255,255,255,0.05);
+        border-radius: 12px;
+        padding: 1.5rem;
+        width: 300px;
+    }
+    .premium-box-header {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+    .premium-box-header span:last-child { color: #cbd5e1; }
+    .premium-content {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        font-size: 0.8rem;
+        color: #94a3b8;
+    }
+    .premium-content a {
+        color: #8b5cf6;
+        text-decoration: none;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    
+    .controls-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(255,255,255,0.05);
+    }
+    
+    .time-filters {
+        display: flex;
+        gap: 0.5rem;
+    }
+    .time-btn {
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        color: #94a3b8;
+        padding: 0.4rem 1rem;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        cursor: pointer;
+    }
+    .time-btn.active {
+        background: #6366f1;
+        border-color: #6366f1;
+        color: #fff;
+    }
+    
+    .action-filters {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+    }
+    .action-btn {
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        color: #cbd5e1;
+        padding: 0.4rem 1rem;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .action-btn.primary {
+        background: rgba(99,102,241,0.2);
+        border-color: rgba(99,102,241,0.5);
+        color: #818cf8;
+    }
+    
+    .search-input {
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.1);
+        padding: 0.4rem 1rem;
+        border-radius: 6px;
+        color: #fff;
+        width: 300px;
+        font-size: 0.85rem;
+        outline: none;
+    }
+    
+    .table-container {
+        background: rgba(255,255,255,0.02);
+        border: 1px solid rgba(255,255,255,0.05);
+        border-radius: 12px;
+        overflow: hidden;
+    }
+    .table-header {
+        background: rgba(0,0,0,0.3);
+        padding: 1rem 1.5rem;
+        font-weight: 600;
+        font-size: 0.95rem;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    th {
+        text-align: left;
+        padding: 0.8rem 1.5rem;
+        color: #94a3b8;
+        font-weight: 500;
+        font-size: 0.85rem;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    td {
+        padding: 0.8rem 1.5rem;
+        border-bottom: 1px solid rgba(255,255,255,0.03);
+        font-size: 0.9rem;
+        color: #e2e8f0;
+    }
+    tr:hover {
+        background: rgba(255,255,255,0.02);
+    }
+    
+    .diff-badge {
+        font-size: 0.75rem;
+        padding: 0.2rem 0.5rem;
+        border-radius: 4px;
+        font-weight: 600;
+    }
+    .diff-easy { color: #4ade80; }
+    .diff-medium { color: #facc15; }
+    .diff-hard { color: #f87171; }
+    
+    .topic-pill {
+        background: rgba(255,255,255,0.05);
+        color: #94a3b8;
+        padding: 0.2rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        margin-right: 0.3rem;
+    }
+    
+    .solve-btn {
+        background: rgba(99, 102, 241, 0.1);
+        border: 1px solid #6366f1;
+        color: #e0e7ff;
+        padding: 0.35rem 1rem;
+        border-radius: 999px;
+        text-decoration: none;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        transition: all 0.2s;
+    }
+    .solve-btn:hover {
+        background: rgba(99, 102, 241, 0.25);
+    }
+    .lc-btn {
+        background: transparent;
+        border: 1px solid #d97706;
+        color: #fbbf24;
+        padding: 0.3rem 0.6rem;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 0.8rem;
+    }
+    
+    .icon-action {
+        color: #64748b;
+        cursor: pointer;
+        transition: color 0.2s;
+    }
+    .icon-action:hover { color: #fff; }
+</style>
+{% endblock %}
+{% block content %}
+
+<a href="{{ url_for('company_wise') }}" class="back-link">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    Back to Companies
+</a>
+
+<div class="header-section">
+    <div>
+        <div class="company-info">
+            <div class="company-logo">
+                {{ company.name[:2].upper() }}
+            </div>
+            <div class="company-title">
+                <h1>{{ company.name }}</h1>
+                <p>Interview Questions</p>
+            </div>
+        </div>
+        <div class="stats-badges">
+            <div class="stat-badge stat-total">{{ problems|length }} Total</div>
+            <div class="stat-badge stat-easy">{{ easy_count }} Easy</div>
+            <div class="stat-badge stat-medium">{{ medium_count }} Medium</div>
+            <div class="stat-badge stat-hard">{{ hard_count }} Hard</div>
+        </div>
+    </div>
+    
+    <div class="premium-box">
+        <div class="premium-box-header">
+            <span>Track Progress (Premium)</span>
+            <span>Locked</span>
+        </div>
+        <div class="premium-content">
+            <a href="#">👑 Upgrade to Pro</a>
+            <span>to mark questions completed and save progress.</span>
+        </div>
+    </div>
+</div>
+
+<div class="controls-row">
+    <div class="time-filters">
+        <button class="time-btn">30 Days</button>
+        <button class="time-btn">3 Months</button>
+        <button class="time-btn">6 Months</button>
+        <button class="time-btn active">All Time</button>
+    </div>
+    <button class="time-btn" style="display:flex;align-items:center;gap:0.5rem;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        Topics
+    </button>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+    <div class="action-filters">
+        <button class="action-btn primary">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>
+            All
+        </button>
+        <button class="action-btn">☆ Revision (0)</button>
+        <button class="action-btn">🎲 Random</button>
+    </div>
+    <div style="display:flex; gap:1rem;">
+        <input type="text" class="search-input" placeholder="Search questions...">
+        <div class="time-filters">
+            <button class="time-btn">All</button>
+            <button class="time-btn">Easy</button>
+            <button class="time-btn">Medium</button>
+            <button class="time-btn">Hard</button>
+        </div>
+    </div>
+</div>
+
+<div class="table-container">
+    <div class="table-header">
+        {{ company.name }} — {{ problems|length }} problems
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Done</th>
+                <th>Problem</th>
+                <th>Difficulty</th>
+                <th>Topics</th>
+                <th>Solve</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% set topics = ['Array', 'Dynamic Programming', 'Divide and Conquer', 'Two Pointers', 'Depth-First Search', 'Hash Table'] %}
+            {% for p in problems %}
+            <tr>
+                <td style="color:#64748b;">{{ loop.index }}</td>
+                <td>
+                    {% if p.problem_id in solved_set %}
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="#22c55e" stroke="#22c55e" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>
+                    {% else %}
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>
+                    {% endif %}
+                </td>
+                <td style="font-weight:500;">
+                    <a href="{{ url_for('problem_detail', pid=p.problem_id) }}" style="color:#e2e8f0; text-decoration:none;">
+                        {{ p.title }}
+                    </a>
+                </td>
+                <td>
+                    <span class="diff-badge diff-{{ p.difficulty|lower }}">{{ p.difficulty|capitalize }}</span>
+                </td>
+                <td>
+                    {% for t in p.topics %}
+                    <span class="topic-pill">{{ t }}</span>
+                    {% endfor %}
+                    {% if p.extra_topics > 0 %}
+                    <span class="topic-pill" style="background:rgba(99,102,241,0.1); color:#818cf8;">+{{ p.extra_topics }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{{ url_for('problem_detail', pid=p.problem_id) }}" class="solve-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>
+                        Solve
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<a href="#" class="buy-coffee" style="position:fixed; bottom:2rem; right:2rem; background:#8b5cf6; color:#fff; padding:0.8rem 1.5rem; border-radius:999px; text-decoration:none; font-weight:600; display:flex; align-items:center; gap:0.5rem;">
+    ☕ Buy me a coffee
+</a>
+
+{% endblock %}

@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% block title %}Company Wise Problems{% endblock %}
+{% block head %}
+<style>
+
+    
+    .company-header {
+        margin: 2rem 0 3rem;
+    }
+    .company-header h1 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .company-header .highlight-wise {
+        color: #6366f1;
+    }
+    .company-header .highlight-problems {
+        color: #a855f7;
+    }
+    
+    .controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    .search-box {
+        background: var(--bg-panel);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 0.6rem 1rem;
+        width: 300px;
+        color: var(--text-main);
+        font-size: 0.95rem;
+        outline: none;
+        transition: border-color 0.3s;
+    }
+    .search-box:focus {
+        border-color: #6366f1;
+    }
+    
+    .filters {
+        display: flex;
+        gap: 0.5rem;
+        background: var(--bg-panel);
+        padding: 0.3rem;
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+    }
+    .filter-btn {
+        background: transparent;
+        border: none;
+        color: var(--text-muted);
+        padding: 0.4rem 1rem;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+    }
+    .filter-btn:hover {
+        color: var(--text-main);
+    }
+    .filter-btn.active {
+        background: var(--accent-glow);
+        color: var(--text-main);
+    }
+    
+    .company-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+    .company-card {
+        background: var(--bg-panel);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 1rem 1.5rem;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        text-decoration: none;
+        color: var(--text-main);
+        transition: all 0.2s ease;
+    }
+    .company-card:hover {
+        border-color: var(--accent-primary);
+        background: var(--bg-panel-hover);
+        transform: translateX(4px);
+    }
+    .company-info-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+    .company-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: #ffffff;
+    }
+    .company-name {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--text-main);
+    }
+    .company-meta {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+    .progress-track {
+        width: 100px;
+        height: 6px;
+        background: var(--bg-color);
+        border-radius: 999px;
+        overflow: hidden;
+    }
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(to right, var(--accent-primary), #a855f7);
+        border-radius: 999px;
+    }
+    @media (max-width: 600px) {
+        .company-card { flex-direction: column; align-items: flex-start; gap: 1rem; }
+        .company-meta { width: 100%; justify-content: space-between; }
+    }
+    
+
+</style>
+{% endblock %}
+{% block content %}
+
+
+<div class="company-header">
+    <h1>Company <span class="highlight-wise">Wise</span> <span class="highlight-problems">Problems</span></h1>
+    <p class="text-muted">{{ companies|length }} companies · Sorted by interview frequency from GitHub.</p>
+</div>
+
+<div class="controls">
+    <input type="text" class="search-box" id="searchInput" placeholder="Search companies..." onkeyup="filterCompanies()">
+    
+    <div style="display: flex; align-items: center; gap: 1rem;">
+        <div class="filters" id="tierFilters">
+            <button class="filter-btn active" onclick="setTier('All')">All</button>
+            <button class="filter-btn" onclick="setTier('FAANG')">FAANG</button>
+            <button class="filter-btn" onclick="setTier('Top Tier')">Top Tier</button>
+            <button class="filter-btn" onclick="setTier('Established')">Established</button>
+            <button class="filter-btn" onclick="setTier('Startup')">Startup</button>
+        </div>
+        <span class="text-muted" style="font-size: 0.9rem;" id="companyCount">{{ companies|length }} companies</span>
+    </div>
+</div>
+
+<div class="company-grid" id="companyGrid">
+    {% set colors = ['#1e40af', '#3730a3', '#4c1d95', '#111827', '#0f172a', '#1e293b'] %}
+    {% for comp in companies %}
+    {% set c_idx = comp.name|length % 6 %}
+    {% set percentage = (comp.solved / comp.total_problems * 100) if comp.total_problems > 0 else 0 %}
+    <a href="{{ url_for('company_detail', name=comp.name.lower()) }}" class="company-card" data-tier="{{ comp.tier }}" data-name="{{ comp.name.lower() }}">
+        <div class="company-info-wrapper">
+            <div class="company-icon" style="background: {{ colors[c_idx] }}; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1);">
+                {{ comp.name[:2].upper() }}
+            </div>
+            <div>
+                <div class="company-name">{{ comp.name }}</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem;">{{ comp.tier }}</div>
+            </div>
+        </div>
+        
+        <div class="company-meta">
+            <div style="text-align: right; font-size: 0.85rem; color: var(--text-muted);">
+                <span style="color: var(--text-main); font-weight: 600;">{{ comp.solved }}</span> / {{ comp.total_problems }}
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" style="width: {{ percentage }}%;"></div>
+            </div>
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 0.5rem;"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+
+
+
+<script>
+    let currentTier = 'All';
+
+    function setTier(tier) {
+        currentTier = tier;
+        // Update active class on buttons
+        const btns = document.getElementById('tierFilters').getElementsByTagName('button');
+        for (let btn of btns) {
+            if (btn.innerText === tier) btn.classList.add('active');
+            else btn.classList.remove('active');
+        }
+        filterCompanies();
+    }
+
+    function filterCompanies() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const cards = document.getElementsByClassName('company-card');
+        let visibleCount = 0;
+        
+        for (let card of cards) {
+            const name = card.getAttribute('data-name');
+            const tier = card.getAttribute('data-tier');
+            
+            const matchesSearch = name.includes(query);
+            const matchesTier = (currentTier === 'All' || tier === currentTier);
+            
+            if (matchesSearch && matchesTier) {
+                card.style.display = 'flex';
+                visibleCount++;
+            } else {
+                card.style.display = 'none';
+            }
+        }
+        
+        document.getElementById('companyCount').innerText = `${visibleCount} companies`;
+    }
+</script>
+{% endblock %}
