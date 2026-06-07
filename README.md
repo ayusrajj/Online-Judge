@@ -1,8 +1,48 @@
 # ⚡ Online Judge System
 
-A Mini LeetCode — competitive programming platform with automated code evaluation.
+<div align="center">
+  <img src="static/screenshots/logo.png" alt="Logo" width="200"/>
+  <h3>A Mini LeetCode & Codeforces hybrid — a competitive programming platform with an automated local C++ execution engine.</h3>
+</div>
 
-## Quick Start (Docker)
+---
+
+## ✨ Features
+- **Online Compiler & Playground**: Write, test, and run your code directly in the browser.
+- **SDE Sheet & DSA Patterns**: Track your progress against curated lists of top technical interview questions.
+- **Company-Wise Filtering**: Prepare for interviews with company-specific problem lists and interactive progress bars.
+- **Multiplayer Battles**: Race against friends in real-time to solve coding problems!
+- **True Competitive Programming Engine**: Code is compiled and executed in a secure, local C++ judge engine that checks runtime and memory constraints against strict test cases.
+
+---
+
+## 📸 Screenshots
+
+### The Playground Compiler
+![Playground](static/screenshots/playground.png)
+
+### Company Wise Preparation
+![Company Wise](static/screenshots/company_wise.png)
+
+---
+
+## 🚀 Quick Start (Docker)
+
+If you have Docker installed, you can spin up the entire application (Flask backend, MySQL database, and C++ judge engine) with a single command:
 
 ```bash
 docker-compose up --build
+```
+
+The application will be accessible at `http://localhost:5001`.
+
+## 🛠️ Tech Stack
+- **Backend**: Python, Flask
+- **Database**: MySQL
+- **Judge Engine**: Native C++ with UNIX process isolation
+- **Frontend**: HTML5, CSS3, JavaScript (No heavy frameworks, just pure speed!)
+
+---
+<div align="center">
+  <i>Developed by Ayush Raj (IIT Guwahati)</i>
+</div>
